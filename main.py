@@ -36,7 +36,7 @@ def main():
     fonts = load_fonts()
 
     screen = pygame.display.set_mode(SCREEN_SIZE)
-    pygame.display.set_caption("AI Maze Search Visualizer")
+    pygame.display.set_caption("Maze Search Visualizer")
     screen_width, screen_height = screen.get_size()
     layout = compute_layout(screen_width, screen_height, ROWS, COLS)
 

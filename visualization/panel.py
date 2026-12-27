@@ -116,7 +116,7 @@ def draw_panel(
 
 
 def draw_header(pen):
-    pen.text("AI MAZE", "title", ACCENT_COLOR, 30)
+    pen.text("MAZE SOLVER", "title", ACCENT_COLOR, 30)
     pen.divider()
 
 

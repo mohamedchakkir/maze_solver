@@ -1,4 +1,4 @@
-# AI Maze Solver
+# Maze Solver
 
 An interactive Pygame visualizer that generates mazes and animates how classic
 search algorithms explore them. Generate a maze, choose a solver, and watch it
