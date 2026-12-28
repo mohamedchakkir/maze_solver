@@ -20,8 +20,8 @@ HEADING_HEIGHT = 24
 LINE_HEIGHT = 22  # one line of "normal" text
 VALUE_HEIGHT = 36  # one big ("value" font) number
 ROW_HEIGHT = 24  # one row of the table and of the controls
-BUTTON_COLUMNS = 3
-BUTTON_HEIGHT = 32
+BUTTON_PADDING = 6  # space on each side of a button's text
+BUTTON_HEIGHT = 28
 BUTTON_GAP = 6
 BAR_HEIGHT = 8
 TABLE_PATH_WIDTH = 80  # space the "path" column takes on the right
@@ -88,7 +88,7 @@ class PanelPen:
 
 
 def draw_panel(
-    screen, layout, algorithm_names, generator_name, selected_index, search,
+    screen, layout, solver_names, solver_index, generator_names, generator_index, search,
     generation, results, fonts
 ):
     """Draw the side panel. `results` maps a solver name to (explored, path moves)."""
@@ -107,11 +107,11 @@ def draw_panel(
     )
 
     draw_header(pen)
-    draw_solver_section(pen, algorithm_names, selected_index)
-    draw_generator_section(pen, generator_name)
+    draw_solver_section(pen, solver_names, solver_index)
+    draw_generator_section(pen, generator_names, generator_index)
     draw_status_section(pen, search, generation)
     draw_statistics_section(pen, search)
-    draw_results_section(pen, algorithm_names, selected_index, results)
+    draw_results_section(pen, solver_names, solver_index, results)
     draw_controls_section(pen)
 
 
@@ -120,35 +120,38 @@ def draw_header(pen):
     pen.divider()
 
 
-def draw_solver_section(pen, algorithm_names, selected_index):
-    pen.heading("SOLVER", f"keys 1-{len(algorithm_names)}")
+def draw_buttons(pen, names, selected_index):
+    """Draw one button per name, highlighting the selected one."""
+    x = pen.left
 
-    total_gap = BUTTON_GAP * (BUTTON_COLUMNS - 1)
-    width = (pen.right - pen.left - total_gap) // BUTTON_COLUMNS
-
-    for index, name in enumerate(algorithm_names):
-        row, column = divmod(index, BUTTON_COLUMNS)
-        button = pygame.Rect(
-            pen.left + column * (width + BUTTON_GAP),
-            pen.y + row * (BUTTON_HEIGHT + BUTTON_GAP),
-            width,
-            BUTTON_HEIGHT,
-        )
+    for index, name in enumerate(names):
         selected = index == selected_index
         fill = ACCENT_COLOR if selected else PANEL_BOX_COLOR
         color = PANEL_BG_COLOR if selected else TEXT_COLOR
-
-        pygame.draw.rect(pen.screen, fill, button, border_radius=6)
         label = pen.fonts["small"].render(name, True, color)
+
+        width = label.get_width() + (BUTTON_PADDING * 2)
+
+        if x + width > pen.right:
+            x = pen.left
+            pen.gap(BUTTON_HEIGHT + BUTTON_GAP)
+
+        button = pygame.Rect(x, pen.y, width, BUTTON_HEIGHT)
+        pygame.draw.rect(pen.screen, fill, button, border_radius=6)
         pen.screen.blit(label, label.get_rect(center=button.center))
+        x += width + BUTTON_GAP
 
-    rows = (len(algorithm_names) + BUTTON_COLUMNS - 1) // BUTTON_COLUMNS
-    pen.gap(rows * (BUTTON_HEIGHT + BUTTON_GAP) + SECTION_GAP)
+    pen.gap(BUTTON_HEIGHT + BUTTON_GAP + SECTION_GAP)
 
 
-def draw_generator_section(pen, generator_name):
+def draw_solver_section(pen, algorithm_names, selected_index):
+    pen.heading("SOLVER", f"keys 1-{len(algorithm_names)}")
+    draw_buttons(pen, algorithm_names, selected_index)
+
+
+def draw_generator_section(pen, algorithm_names, selected_index):
     pen.heading("GENERATOR", "G")
-    pen.text(generator_name, "normal", TEXT_COLOR, LINE_HEIGHT)
+    draw_buttons(pen, algorithm_names, selected_index)
     pen.divider()
 
 
