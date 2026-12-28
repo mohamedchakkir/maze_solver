@@ -11,9 +11,11 @@ from maze import PASSAGE, WALL, Maze
 
 from solvers import ALGORITHMS
 from solvers.bfs import bfs
+from solvers.ucs import ucs
+from solvers.a_star import a_star
 from solvers.common import get_neighbors, reconstruct_path
+from generators.braid import braid
 from generators.recursive_backtracker import recursive_backtracker
-
 
 SEEDS = range(20)
 
@@ -30,6 +32,13 @@ def generated_maze(seed, size=21):
     random.seed(seed)
     maze = Maze(size, size)
     maze.generate(recursive_backtracker)
+    return maze
+
+
+def braided_maze(seed, size=21):
+    """A generated maze with its dead ends opened, so it has loops."""
+    maze = generated_maze(seed, size)
+    braid(maze, 1)
     return maze
 
 
@@ -82,6 +91,16 @@ class AlgorithmTests(unittest.TestCase):
         maze = maze_from_rows(*["....."] * 5)
         _, path = bfs(maze)
         self.assertEqual(len(path) - 1, 8)
+
+    def test_optimal_algorithms_match_bfs_on_braided_mazes(self):
+        for name, algorithm in [("UCS", ucs), ("A*", a_star)]:
+            for seed in SEEDS:
+                with self.subTest(algorithm=name, seed=seed):
+                    maze = braided_maze(seed)
+                    _, shortest = bfs(maze)
+                    _, path = algorithm(maze)
+                    self.assert_valid_path(maze, path)
+                    self.assertEqual(len(path), len(shortest))
 
     def test_get_neighbors_skips_walls_and_edges(self):
         maze = maze_from_rows(
