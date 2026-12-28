@@ -26,8 +26,8 @@ many cells each solver explored and how long a path it found.
 ## Installation
 
 ```bash
-git clone https://github.com/mohamedchakkir/ai_maze_solver.git
-cd ai_maze_solver
+git clone https://github.com/mohamedchakkir/maze_solver.git
+cd maze_solver
 
 python -m venv .venv
 # Windows
@@ -87,7 +87,7 @@ Every move costs 1, and the heuristic is the Manhattan distance to the goal.
 ## Project Structure
 
 ```
-ai_maze_solver/
+maze_solver/
 ├── main.py              # Pygame window, input handling, main loop
 ├── config.py            # Grid size, colors, timing, braid ratio
 ├── maze.py              # Maze class (grid, start/goal, generation history)
